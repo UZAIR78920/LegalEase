@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LegalEase – AI Legal Document Generator for India</title>
+  <meta name="description" content="Generate professional Indian legal documents instantly using AI. Employment contracts, NDAs, lease agreements, service agreements and more — drafted to Indian legal standards." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    /* Landing-specific styles */
+    body { overflow-x: hidden; }
+
+    /* ── Hero ── */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 60px 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% -20%, rgba(201,168,76,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 80% 80%, rgba(30,58,110,0.4) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      background: rgba(201,168,76,0.12);
+      border: 1px solid rgba(201,168,76,0.3);
+      border-radius: 99px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--gold-400);
+      margin-bottom: 28px;
+      animation: fadeInUp 0.6s ease;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 6vw, 4.2rem);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 20px;
+      animation: fadeInUp 0.6s 0.1s ease both;
+      max-width: 760px;
+    }
+
+    .hero h1 .highlight {
+      background: linear-gradient(135deg, var(--gold-400), var(--gold-600));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p.lead {
+      font-size: clamp(1rem, 2.5vw, 1.2rem);
+      color: var(--gray-400);
+      max-width: 580px;
+      margin: 0 auto 40px;
+      animation: fadeInUp 0.6s 0.2s ease both;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: fadeInUp 0.6s 0.3s ease both;
+    }
+
+    .hero-cta .btn-lg {
+      min-width: 180px;
+    }
+
+    /* ── Stats bar ── */
+    .stats-bar {
+      display: flex;
+      gap: 48px;
+      justify-content: center;
+      flex-wrap: wrap;
+      padding: 40px 24px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      background: rgba(255,255,255,0.02);
+    }
+
+    .stat-block { text-align: center; }
+    .stat-block .num {
+      font-size: 2rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--gold-400), var(--gold-600));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .stat-block .label {
+      font-size: 0.82rem;
+      color: var(--gray-500);
+      margin-top: 2px;
+    }
+
+    /* ── Section ── */
+    .section {
+      padding: 80px 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .section-tag {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--gold-400);
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .section-desc {
+      color: var(--gray-500);
+      max-width: 520px;
+      font-size: 1rem;
+      margin-bottom: 48px;
+    }
+
+    /* ── Doc types grid ── */
+    .doc-types-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .doc-type-feature-card {
+      background: var(--navy-800);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      transition: all var(--transition);
+      cursor: default;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .doc-type-feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--gold-400), var(--gold-600));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--transition);
+    }
+
+    .doc-type-feature-card:hover {
+      border-color: rgba(201,168,76,0.2);
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .doc-type-feature-card:hover::before { transform: scaleX(1); }
+
+    .doc-feature-icon {
+      font-size: 2rem;
+      margin-bottom: 14px;
+      display: block;
+    }
+
+    .doc-feature-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--white);
+    }
+
+    .doc-feature-desc {
+      font-size: 0.78rem;
+      color: var(--gray-500);
+      line-height: 1.5;
+    }
+
+    /* ── Features grid ── */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 20px;
+    }
+
+    .feature-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      transition: all var(--transition);
+    }
+
+    .feature-card:hover {
+      background: rgba(255,255,255,0.05);
+      border-color: rgba(201,168,76,0.15);
+    }
+
+    .feature-icon-wrap {
+      width: 48px; height: 48px;
+      background: linear-gradient(135deg, rgba(201,168,76,0.15), rgba(201,168,76,0.05));
+      border: 1px solid rgba(201,168,76,0.2);
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      margin-bottom: 16px;
+    }
+
+    .feature-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .feature-desc {
+      font-size: 0.82rem;
+      color: var(--gray-500);
+      line-height: 1.6;
+    }
+
+    /* ── CTA section ── */
+    .cta-section {
+      background: linear-gradient(135deg, var(--navy-700), var(--navy-800));
+      border: 1px solid rgba(201,168,76,0.12);
+      border-radius: var(--radius-xl);
+      padding: 60px 40px;
+      text-align: center;
+      margin: 0 24px 80px;
+    }
+
+    .cta-section h2 { margin-bottom: 14px; }
+    .cta-section p  { margin-bottom: 32px; }
+
+    /* ── Navbar ── */
+    .navbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 32px;
+      background: rgba(5,13,26,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-size: 0.875rem;
+      color: var(--gray-400);
+      transition: color var(--transition);
+      font-weight: 500;
+    }
+    .nav-links a:hover { color: var(--white); }
+
+    .navbar-cta { display: flex; gap: 10px; align-items: center; }
+
+    /* ── Footer ── */
+    .footer {
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 40px 24px;
+      text-align: center;
+      color: var(--gray-600);
+      font-size: 0.82rem;
+    }
+
+    .footer-brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-weight: 700;
+      color: var(--gold-400);
+      font-size: 1rem;
+    }
+
+    /* ── How it works ── */
+    .steps-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 20px;
+      counter-reset: steps;
+    }
+
+    .step-card {
+      position: relative;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      counter-increment: steps;
+    }
+
+    .step-card::before {
+      content: counter(steps, decimal-leading-zero);
+      display: block;
+      font-size: 2rem;
+      font-weight: 800;
+      color: rgba(201,168,76,0.2);
+      margin-bottom: 12px;
+      font-feature-settings: "tnum";
+    }
+
+    .step-title { font-size: 0.95rem; font-weight: 700; margin-bottom: 6px; }
+    .step-desc  { font-size: 0.8rem; color: var(--gray-500); line-height: 1.5; }
+  </style>
+</head>
+<body>
+
+<!-- ── Navbar ──────────────────────────────────────────────────────── -->
+<nav class="navbar">
+  <a href="index.html" class="nav-logo">
+    <div class="logo-icon">⚖</div>
+    <span class="logo-text">LegalEase</span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#documents">Documents</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how-it-works">How It Works</a></li>
+  </ul>
+  <div class="navbar-cta">
+    <a href="generator.html" class="btn btn-primary">Generate Document →</a>
+  </div>
+</nav>
+
+<!-- ── Hero ────────────────────────────────────────────────────────── -->
+<section class="hero" style="padding-top: 120px;">
+  <div class="hero-bg"></div>
+  <div class="hero-badge">⚖️ Powered by Gemini-2.5-flash · Indian Legal Standards</div>
+  <h1>Draft Legal Documents<br/><span class="highlight">with AI Precision</span></h1>
+  <p class="lead">
+    Generate professional, court-ready legal documents in minutes.
+    Compliant with Indian Contract Act, Partnership Act, and more.
+    Built for Indian businesses and individuals.
+  </p>
+  <div class="hero-cta">
+    <a href="generator.html" class="btn btn-primary btn-lg">Start Generating →</a>
+    <a href="#documents" class="btn btn-ghost btn-lg">View Document Types</a>
+  </div>
+</section>
+
+<!-- ── Stats ────────────────────────────────────────────────────────── -->
+<div class="stats-bar">
+  <div class="stat-block"><div class="num">5</div><div class="label">Document Types</div></div>
+  <div class="stat-block"><div class="num">AI</div><div class="label">Gemini-2.5-flash</div></div>
+  <div class="stat-block"><div class="num">3</div><div class="label">Export Formats</div></div>
+  <div class="stat-block"><div class="num">100%</div><div class="label">Indian Law Compliant</div></div>
+</div>
+
+<!-- ── Document Types ───────────────────────────────────────────────── -->
+<section class="section" id="documents">
+  <div class="section-tag">Supported Documents</div>
+  <h2 class="section-title">All the Legal Documents You Need</h2>
+  <p class="section-desc">Professionally drafted to Indian legal standards. Just fill in the details — AI handles the rest.</p>
+
+  <div class="doc-types-grid">
+    <div class="doc-type-feature-card">
+      <span class="doc-feature-icon">💼</span>
+      <div class="doc-feature-name">Employment Contract</div>
+      <div class="doc-feature-desc">Offer letters and employment agreements per Indian labour laws including Shops &amp; Establishments Act.</div>
+    </div>
+    <div class="doc-type-feature-card">
+      <span class="doc-feature-icon">🔒</span>
+      <div class="doc-feature-name">NDA</div>
+      <div class="doc-feature-desc">Non-Disclosure Agreements under Indian Contract Act, 1872 with confidentiality and IP protections.</div>
+    </div>
+    <div class="doc-type-feature-card">
+      <span class="doc-feature-icon">🏠</span>
+      <div class="doc-feature-name">Lease Agreement</div>
+      <div class="doc-feature-desc">Rental agreements compliant with Transfer of Property Act and State Rent Control Acts.</div>
+    </div>
+    <div class="doc-type-feature-card">
+      <span class="doc-feature-icon">📋</span>
+      <div class="doc-feature-name">Service Agreement</div>
+      <div class="doc-feature-desc">Consultant and freelancer contracts with GST clauses and IP ownership terms.</div>
+    </div>
+    <div class="doc-type-feature-card">
+      <span class="doc-feature-icon">🤝</span>
+      <div class="doc-feature-name">Partnership Agreement</div>
+      <div class="doc-feature-desc">Deed of Partnership under Indian Partnership Act, 1932 — ready for Registrar of Firms filing.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Features ─────────────────────────────────────────────────────── -->
+<section class="section" id="features" style="padding-top: 0;">
+  <div class="section-tag">Platform Features</div>
+  <h2 class="section-title">Built for Indian Legal Practice</h2>
+  <p class="section-desc">Everything you need to create, edit, and export legal documents — without a law degree.</p>
+
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon-wrap">🤖</div>
+      <div class="feature-title">Gemini AI Drafting</div>
+      <div class="feature-desc">Google's Gemini-2.5-flash generates accurate legal text with proper clause numbering and Indian legal terminology.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon-wrap">✏️</div>
+      <div class="feature-title">Live Editor</div>
+      <div class="feature-desc">Edit any clause directly in the browser. Full rich-text editing with formatting tools before export.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon-wrap">📄</div>
+      <div class="feature-title">Multi-Format Export</div>
+      <div class="feature-desc">Download your document as PDF (ReportLab), DOCX (python-docx), or clean TXT in one click.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon-wrap">🔐</div>
+      <div class="feature-title">Secure & Private</div>
+      <div class="feature-desc">Field-level encryption, Pydantic validation, in-memory processing only. Your data is never stored.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon-wrap">⚖️</div>
+      <div class="feature-title">Indian Law Compliance</div>
+      <div class="feature-desc">References to Indian Contract Act, IT Act, Partnership Act, Labour Laws, and arbitration under A&C Act 1996.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon-wrap">🎨</div>
+      <div class="feature-title">Custom Branding</div>
+      <div class="feature-desc">Add your company logo and choose fonts to match your brand in the final exported document.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── How it works ──────────────────────────────────────────────────── -->
+<section class="section" id="how-it-works" style="padding-top: 0;">
+  <div class="section-tag">Process</div>
+  <h2 class="section-title">Three Steps to a Legal Document</h2>
+  <p class="section-desc">Simple enough for non-lawyers. Precise enough for legal professionals.</p>
+
+  <div class="steps-list">
+    <div class="step-card">
+      <div class="step-title">Select Document Type</div>
+      <div class="step-desc">Choose from Employment Contract, NDA, Lease, Service Agreement, or Partnership Deed.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-title">Fill in the Details</div>
+      <div class="step-desc">Enter party names, dates, financials, and other key information through a guided form.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-title">AI Generates Your Document</div>
+      <div class="step-desc">Gemini-2.5-flash drafts a complete, numbered legal document following Indian standards.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-title">Edit &amp; Customize</div>
+      <div class="step-desc">Review and edit any clause in the live preview editor. Add your branding.</div>
+    </div>
+    <div class="step-card">
+      <div class="step-title">Export &amp; Download</div>
+      <div class="step-desc">Download as PDF, DOCX, or TXT — formatted and ready for signing.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ──────────────────────────────────────────────────────────── -->
+<div style="max-width: 1100px; margin: 0 auto;">
+  <div class="cta-section">
+    <div class="section-tag">Get Started</div>
+    <h2>Generate Your Legal Document Now</h2>
+    <p class="lead">No legal expertise required. Powered by Gemini AI. Compliant with Indian law.</p>
+    <a href="generator.html" class="btn btn-primary btn-lg">Open Document Generator →</a>
+  </div>
+</div>
+
+<!-- ── Footer ───────────────────────────────────────────────────────── -->
+<footer class="footer">
+  <div class="footer-brand">
+    <span>⚖</span> LegalEase
+  </div>
+  <p>AI-powered Indian Legal Document Generator · Built with Gemini-2.5-flash</p>
+  <p style="margin-top: 8px;">
+    <strong>Disclaimer:</strong> LegalEase generates AI-assisted legal document drafts.
+    Always consult a qualified legal professional before executing any legal document.
+  </p>
+  <p style="margin-top: 8px;">© 2024 LegalEase. All rights reserved. Governing law: Laws of India.</p>
+</footer>
+
+</body>
+</html>

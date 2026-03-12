@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Preview & Export – LegalEase</title>
+  <meta name="description" content="Preview, edit, and export your AI-generated Indian legal document as PDF, DOCX, or TXT." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/preview.css" />
+</head>
+<body>
+
+<div class="app-layout">
+
+  <!-- ── Sidebar ──────────────────────────────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <a href="index.html" class="logo-mark" style="text-decoration:none;">
+        <div class="logo-icon">⚖</div>
+        <div>
+          <div class="logo-text">LegalEase</div>
+          <div class="logo-tagline">AI Legal Documents</div>
+        </div>
+      </a>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Navigation</div>
+      <a href="index.html" class="nav-item">
+        <span class="nav-icon">🏠</span> Home
+      </a>
+      <a href="generator.html" class="nav-item">
+        <span class="nav-icon">⚡</span> Generate Document
+      </a>
+      <a href="preview.html" class="nav-item active">
+        <span class="nav-icon">👁</span> Preview &amp; Export
+      </a>
+
+      <div class="nav-section-label" style="margin-top: 16px;">Export Options</div>
+      <a class="nav-item" onclick="exportDocument('pdf')">
+        <span class="nav-icon">📕</span> Export as PDF
+      </a>
+      <a class="nav-item" onclick="exportDocument('docx')">
+        <span class="nav-icon">📘</span> Export as DOCX
+      </a>
+      <a class="nav-item" onclick="exportDocument('txt')">
+        <span class="nav-icon">📄</span> Export as TXT
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="api-status">
+        <div class="status-dot" id="api-status-dot"></div>
+        <span id="api-status-text">Checking API…</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main content ──────────────────────────────────────────── -->
+  <main class="main-content">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <button class="mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+      <div class="page-title">
+        <h1>👁 Preview &amp; Export</h1>
+        <p class="subtitle" id="preview-subtitle">Edit your document and export in your preferred format</p>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <a href="generator.html" class="btn btn-ghost btn-sm">← Back to Generator</a>
+        <button class="btn btn-primary btn-sm" onclick="exportDocument('pdf')">
+          📕 Export PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- No document warning -->
+    <div id="no-doc-warning" style="display:none;">
+      <div class="card" style="text-align:center; padding: 60px; background: rgba(201,168,76,0.05); border-color: rgba(201,168,76,0.2);">
+        <div style="font-size:3rem; margin-bottom:16px;">📄</div>
+        <h2 style="margin-bottom:12px; color: var(--gold-400);">No Document Found</h2>
+        <p style="margin-bottom:28px;">You haven't generated a document yet. Go to the generator to create one.</p>
+        <a href="generator.html" class="btn btn-primary btn-lg">⚡ Generate Document →</a>
+      </div>
+    </div>
+
+    <!-- Preview layout -->
+    <div class="preview-layout" id="preview-layout">
+
+      <!-- ── Editor panel ───────────────────────────────────────── -->
+      <div>
+        <div class="editor-wrapper">
+          <!-- Toolbar -->
+          <div class="editor-toolbar">
+            <button class="editor-toolbar-btn" onclick="formatDoc('bold')" title="Bold">B</button>
+            <button class="editor-toolbar-btn" onclick="formatDoc('italic')" title="Italic" style="font-style:italic;">I</button>
+            <button class="editor-toolbar-btn" onclick="formatDoc('underline')" title="Underline" style="text-decoration:underline;">U</button>
+            <div class="editor-toolbar-sep"></div>
+            <button class="editor-toolbar-btn" onclick="formatDoc('justifyLeft')" title="Align Left">⬅</button>
+            <button class="editor-toolbar-btn" onclick="formatDoc('justifyCenter')" title="Center">⬌</button>
+            <button class="editor-toolbar-btn" onclick="formatDoc('justifyRight')" title="Align Right">➡</button>
+            <div class="editor-toolbar-sep"></div>
+            <button class="editor-toolbar-btn" onclick="formatDoc('insertUnorderedList')" title="Bullet List">•</button>
+            <button class="editor-toolbar-btn" onclick="formatDoc('insertOrderedList')" title="Numbered List">1.</button>
+            <div class="editor-toolbar-sep"></div>
+            <button class="editor-toolbar-btn" onclick="increaseFontSize()" title="Larger Text">A+</button>
+            <button class="editor-toolbar-btn" onclick="decreaseFontSize()" title="Smaller Text">A−</button>
+            <div class="editor-toolbar-sep"></div>
+            <button class="editor-toolbar-btn" onclick="copyEditorContent()" title="Copy All">📋</button>
+            <button class="editor-toolbar-btn" onclick="clearEditor()" title="Clear" style="color: var(--error);">🗑</button>
+            <div style="margin-left: auto; display:flex; align-items:center; gap:6px;">
+              <span class="copy-success" id="copy-success">✅ Copied!</span>
+              <span style="font-size:0.72rem; color:var(--gray-600);">Auto-saved</span>
+            </div>
+          </div>
+
+          <!-- Editor -->
+          <div
+            class="editor-area"
+            id="editor"
+            contenteditable="true"
+            spellcheck="true"
+            aria-label="Document editor"
+            oninput="onEditorChange()"
+          ></div>
+        </div>
+      </div>
+
+      <!-- ── Side panel ─────────────────────────────────────────── -->
+      <div class="side-panel">
+
+        <!-- Export card -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon">📤</div>
+            <div>
+              <h3>Export Document</h3>
+              <p>Download in your preferred format</p>
+            </div>
+          </div>
+          <div class="export-btn-group">
+            <button class="export-btn pdf-btn" onclick="exportDocument('pdf')">
+              <div class="export-icon pdf-icon">📕</div>
+              <div class="export-info">
+                <div class="export-title">PDF</div>
+                <div class="export-desc">Professionally formatted, print-ready</div>
+              </div>
+            </button>
+            <button class="export-btn docx-btn" onclick="exportDocument('docx')">
+              <div class="export-icon docx-icon">📘</div>
+              <div class="export-info">
+                <div class="export-title">DOCX</div>
+                <div class="export-desc">Editable in Microsoft Word</div>
+              </div>
+            </button>
+            <button class="export-btn txt-btn" onclick="exportDocument('txt')">
+              <div class="export-icon txt-icon">📄</div>
+              <div class="export-info">
+                <div class="export-title">TXT</div>
+                <div class="export-desc">Plain text, universally compatible</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Document metadata -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon">📊</div>
+            <div><h3>Document Info</h3></div>
+          </div>
+          <div>
+            <div class="meta-item">
+              <span class="meta-label">Title</span>
+              <span class="meta-value" id="meta-title" style="max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">—</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Type</span>
+              <span class="meta-value" id="meta-type">—</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Words</span>
+              <span class="meta-value" id="meta-words">—</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Characters</span>
+              <span class="meta-value" id="meta-chars">—</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Status</span>
+              <span class="badge badge-green">AI Generated</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Law</span>
+              <span class="meta-value">Indian Law</span>
+            </div>
+          </div>
+
+          <!-- Word count bar -->
+          <div style="margin-top: 10px;">
+            <div style="display:flex; justify-content:space-between; font-size:0.72rem; color:var(--gray-600); margin-bottom:4px;">
+              <span>Document Size</span>
+              <span id="wc-label">0 / 5000 words</span>
+            </div>
+            <div class="wc-bar"><div class="wc-fill" id="wc-fill" style="width:0%"></div></div>
+          </div>
+        </div>
+
+        <!-- Quick actions -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon">⚡</div>
+            <div><h3>Quick Actions</h3></div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <button class="btn btn-secondary btn-sm" onclick="copyEditorContent()">📋 Copy All Text</button>
+            <button class="btn btn-secondary btn-sm" onclick="printDocument()">🖨 Print Document</button>
+            <a href="generator.html" class="btn btn-ghost btn-sm">⚡ Generate New</a>
+            <button class="btn btn-danger btn-sm" onclick="clearEditor()">🗑 Clear Editor</button>
+          </div>
+        </div>
+
+        <!-- Disclaimer -->
+        <div class="card" style="background: rgba(201,168,76,0.05); border-color: rgba(201,168,76,0.15);">
+          <div style="font-size:0.78rem; color:var(--gray-500); line-height:1.6;">
+            ⚖️ <strong style="color:var(--gold-400);">Disclaimer:</strong> This AI-generated document is a draft. Consult a qualified Indian legal professional before execution.
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ── Loader ──────────────────────────────────────────────────── -->
+<div class="loader-overlay" id="loader-overlay">
+  <div class="loader-spinner"></div>
+  <div class="loader-text" id="loader-text">Preparing your export…</div>
+  <div class="loader-subtext">Please wait while the document is being generated</div>
+</div>
+
+<!-- ── Toast ──────────────────────────────────────────────────── -->
+<div class="toast-container" id="toast-container"></div>
+
+<script src="js/main.js"></script>
+<script src="js/preview.js"></script>
+</body>
+</html>

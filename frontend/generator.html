@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generate Document – LegalEase</title>
+  <meta name="description" content="Generate AI-powered Indian legal documents. Select document type, fill in details, and get a professional legal document instantly." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/generator.css" />
+</head>
+<body>
+
+<div class="app-layout">
+
+  <!-- ── Sidebar ──────────────────────────────────────────────── -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <a href="index.html" class="logo-mark" style="text-decoration:none;">
+        <div class="logo-icon">⚖</div>
+        <div>
+          <div class="logo-text">LegalEase</div>
+          <div class="logo-tagline">AI Legal Documents</div>
+        </div>
+      </a>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Navigation</div>
+      <a href="index.html" class="nav-item">
+        <span class="nav-icon">🏠</span> Home
+      </a>
+      <a href="generator.html" class="nav-item active">
+        <span class="nav-icon">⚡</span> Generate Document
+      </a>
+      <a href="preview.html" class="nav-item" id="nav-preview">
+        <span class="nav-icon">👁</span> Preview &amp; Export
+      </a>
+
+      <div class="nav-section-label" style="margin-top: 16px;">Document Types</div>
+      <a class="nav-item doc-type-nav" data-type="employment_contract">
+        <span class="nav-icon">💼</span> Employment Contract
+      </a>
+      <a class="nav-item doc-type-nav" data-type="nda">
+        <span class="nav-icon">🔒</span> NDA
+      </a>
+      <a class="nav-item doc-type-nav" data-type="lease_agreement">
+        <span class="nav-icon">🏠</span> Lease Agreement
+      </a>
+      <a class="nav-item doc-type-nav" data-type="service_agreement">
+        <span class="nav-icon">📋</span> Service Agreement
+      </a>
+      <a class="nav-item doc-type-nav" data-type="partnership_agreement">
+        <span class="nav-icon">🤝</span> Partnership Agreement
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="api-status">
+        <div class="status-dot" id="api-status-dot"></div>
+        <span id="api-status-text">Checking API…</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ── Main content ──────────────────────────────────────────── -->
+  <main class="main-content">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <button class="mobile-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+      <div class="page-title">
+        <h1>⚡ Generate Document</h1>
+        <p class="subtitle">Select a document type, fill in the details, and let AI draft it for you</p>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <a href="preview.html" class="btn btn-secondary btn-sm" id="btn-go-preview" style="display:none;">
+          👁 View Preview
+        </a>
+      </div>
+    </div>
+
+    <!-- Generator layout -->
+    <div class="generator-layout">
+
+      <!-- ── LEFT: Form panel ──────────────────────────────────── -->
+      <div>
+        <!-- Document type selector -->
+        <div class="card" style="margin-bottom: 20px;">
+          <div class="card-header">
+            <div class="card-icon">📄</div>
+            <div>
+              <h3>Document Type</h3>
+              <p>Select the type of legal document to generate</p>
+            </div>
+          </div>
+          <div class="doc-type-grid" id="doc-type-grid">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+
+        <!-- Dynamic form fields -->
+        <div class="card form-panel" id="form-panel">
+          <div id="form-placeholder" style="text-align:center; padding: 40px 20px; color: var(--gray-600);">
+            <div style="font-size:2rem; margin-bottom:12px;">👆</div>
+            <div style="font-weight:600; color: var(--gray-500);">Select a document type above</div>
+            <div style="font-size:0.82rem; margin-top:6px;">Form fields will appear here</div>
+          </div>
+          <div id="dynamic-form" style="display:none;">
+            <div class="card-header">
+              <div class="card-icon" id="form-doc-icon">📄</div>
+              <div>
+                <h3 id="form-doc-title">Document Details</h3>
+                <p id="form-doc-desc">Fill in the required information</p>
+              </div>
+            </div>
+            <div class="form-grid" id="form-fields-grid">
+              <!-- Populated dynamically -->
+            </div>
+            <div class="generate-section">
+              <button class="btn-generate" id="btn-generate" onclick="handleGenerate()">
+                <span id="btn-generate-icon">⚡</span>
+                <span id="btn-generate-text">Generate Document with AI</span>
+              </button>
+              <p style="text-align:center; font-size:0.75rem; color:var(--gray-600); margin-top: 8px;">
+                Powered by Gemini-2.5-flash · Indian Legal Standards
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── RIGHT: Output panel ───────────────────────────────── -->
+      <div class="output-panel">
+        <!-- Output placeholder -->
+        <div class="card" id="output-card">
+          <div id="output-placeholder" class="output-placeholder">
+            <div class="icon">📜</div>
+            <h3>Your document will appear here</h3>
+            <p>Fill in the form on the left and click "Generate Document" to create your AI-drafted legal document.</p>
+          </div>
+
+          <div id="output-content" style="display:none;">
+            <div class="card-header">
+              <div class="card-icon">✅</div>
+              <div>
+                <h3 id="output-title">Generated Document</h3>
+                <p id="output-meta">Ready for review</p>
+              </div>
+            </div>
+
+            <!-- Stats strip -->
+            <div class="stats-strip" style="margin-bottom: 16px;">
+              <div class="stat-item">
+                <span class="stat-label">Words</span>
+                <span class="stat-value" id="stat-words">—</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Characters</span>
+                <span class="stat-value" id="stat-chars">—</span>
+              </div>
+              <div class="stat-item">
+                <span class="stat-label">Status</span>
+                <span class="badge badge-green">AI Generated</span>
+              </div>
+            </div>
+
+            <!-- Preview snippet -->
+            <div style="background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.07); border-radius: var(--radius-md); padding: 16px; max-height: 400px; overflow-y: auto; font-size: 0.82rem; line-height: 1.7; white-space: pre-wrap; color: var(--gray-300); font-family: 'Georgia', serif;" id="output-snippet">
+            </div>
+
+            <div style="display:flex; gap:10px; margin-top: 16px; flex-wrap:wrap;">
+              <button class="btn btn-primary" onclick="goToPreview()">
+                👁 Open Full Preview &amp; Export
+              </button>
+              <button class="btn btn-ghost btn-sm" onclick="copyContent()">
+                📋 Copy Text
+              </button>
+              <button class="btn btn-ghost btn-sm" onclick="resetForm()">
+                🔄 Generate Another
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Legal disclaimer -->
+        <div class="card" style="background: rgba(201,168,76,0.05); border-color: rgba(201,168,76,0.15);">
+          <div style="display:flex; gap:12px; align-items:flex-start;">
+            <span style="font-size:1.3rem;">⚖️</span>
+            <div>
+              <div style="font-size:0.85rem; font-weight:700; color:var(--gold-400); margin-bottom:4px;">Legal Disclaimer</div>
+              <div style="font-size:0.78rem; color:var(--gray-500); line-height:1.6;">
+                LegalEase generates AI-assisted document drafts. Documents are compliant with Indian legal standards but are not a substitute for professional legal advice. Always consult a qualified lawyer before executing any legal document.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ── Loader ──────────────────────────────────────────────────── -->
+<div class="loader-overlay" id="loader-overlay">
+  <div class="loader-spinner"></div>
+  <div class="loader-text">AI is drafting your legal document…</div>
+  <div class="loader-subtext">Gemini-2.5-flash is generating Indian law-compliant content</div>
+</div>
+
+<!-- ── Toast container ────────────────────────────────────────── -->
+<div class="toast-container" id="toast-container"></div>
+
+<script src="js/main.js"></script>
+<script src="js/generator.js"></script>
+</body>
+</html>
